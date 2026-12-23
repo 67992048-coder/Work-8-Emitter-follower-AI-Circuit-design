@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Work 6: Figure 4 Cascaded CE Amplifier &amp; Emitter Follower Analyzer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.6); }
+    input[type="range"] { accent-color: #3b82f6; }
+    .math-eq { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="12" x2="9" y2="12"></line>
+            <line x1="9" y1="6" x2="9" y2="18"></line>
+            <line x1="9" y1="9" x2="17" y2="4"></line>
+            <line x1="9" y1="15" x2="17" y2="20"></line>
+            <polyline points="13 19.5 17 20 15.5 16"></polyline>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Lab Work 6: Figure 4 Cascaded CE Amplifier &amp; Emitter Follower</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Synced with updated Word Reports (-v2.docx) • 2SC1815 ×2</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Synced with -v2.docx
+        </span>
+        <button id="resetBtn" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          Reset Defaults
+        </button>
+        <button id="themeToggle" aria-label="Toggle Dark Mode" class="p-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m8.66-9h-1M4.34 12h-1m15.07-6.07l-.71.71M6.34 17.66l-.71.71m12.73 0l-.71-.71M6.34 6.34l-.71-.71M12 7a5 5 0 100 10 5 5 0 000-10z" />
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+    <!-- Student Report Presets -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-sm font-semibold">Student Report Presets (-v2.docx)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Select a student profile to load exact Table 4 data, <span class="math-eq">v_s = 0.90 + ID/100 [Vpp]</span>, and <span class="math-eq">v_in = v_s / 221</span>.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="presetButtons">
+          <button data-preset="E48" class="preset-btn px-3 py-2 text-xs font-medium rounded-xl border transition-all">E48 — Chindanai Youngsawang</button>
+          <button data-preset="EE54" class="preset-btn px-3 py-2 text-xs font-medium rounded-xl border transition-all">EE54 — Pongsakorn Niemsombun</button>
+          <button data-preset="EE60" class="preset-btn px-3 py-2 text-xs font-medium rounded-xl border transition-all">EE60 — Purinutt Boonpetch</button>
+          <button data-preset="EE64" class="preset-btn px-3 py-2 text-xs font-medium rounded-xl border transition-all">EE64 — Ariya Wisri</button>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center gap-4">
+        <div class="flex items-center gap-3 min-w-[200px]">
+          <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Custom ID (00–99):</span>
+          <span id="idDisplay" class="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-mono font-semibold">48</span>
+        </div>
+        <input id="idSlider" type="range" min="0" max="99" step="1" value="48" class="w-full sm:flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer" />
+        <div class="text-xs font-mono shrink-0 text-right space-x-3">
+          <span>v<sub>s</sub> = <span id="vsDisplay" class="font-bold text-blue-600 dark:text-blue-400">1380 mVpp</span></span>
+          <span class="text-slate-400">|</span>
+          <span>v<sub>in</sub> = <span id="vinDisplay" class="font-bold text-cyan-600 dark:text-cyan-400">6.24 mVpp</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prominent Table 4 Summary -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm overflow-x-auto">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-sm font-semibold">Table 4. Voltage Gains &amp; Load Power for Various Load Resistances</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Exact measured values from the updated Figure 4 Word reports (<span class="math-eq">-v2.docx</span>) alongside live theoretical comparison.
+          </p>
+        </div>
+        <span id="tableSubtitle" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 self-start sm:self-auto">
+          Exact -v2.docx: E48 — Chindanai Youngsawang
+        </span>
+      </div>
+      <table class="w-full text-xs text-left border-collapse min-w-[680px]">
+        <thead>
+          <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+            <th class="py-2.5 pr-3 font-medium">R<sub>L</sub> [Ω]</th>
+            <th class="py-2.5 px-3 font-medium">v<sub>s</sub> [mVpp]</th>
+            <th class="py-2.5 px-3 font-medium">v<sub>in</sub> [mVpp]</th>
+            <th class="py-2.5 px-3 font-medium">v<sub>out</sub> [mVpp]</th>
+            <th class="py-2.5 px-3 font-medium">P [μW]</th>
+            <th class="py-2.5 px-3 font-medium">A<sub>V</sub> Measured (CE+EF)</th>
+            <th class="py-2.5 px-3 font-medium">A<sub>V</sub> Without EF (CE Alone)</th>
+            <th class="py-2.5 pl-3 font-medium">A<sub>V</sub> Theory (Live)</th>
+          </tr>
+        </thead>
+        <tbody id="table4Body" class="font-mono"></tbody>
+      </table>
+    </section>
+
+    <!-- Full-Width Exact Figure 4 Schematic -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-sm font-semibold">Figure 4. Cascaded CE Amplifier &amp; Emitter Follower Schematic</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Input attenuator (22 kΩ / 100 Ω) → C<sub>1</sub> (10 μF) → Stage 1 CE (Q1: 2SC1815) → Direct-coupled Stage 2 EF (Q2: 2SC1815) → C<sub>o</sub> (470 μF) → Load R<sub>L</sub>
+          </p>
+        </div>
+        <span id="schematicRlBadge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 self-start sm:self-auto">
+          Active Load R_L = 1.00 kΩ
+        </span>
+      </div>
+
+      <div class="w-full overflow-x-auto bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+        <svg viewBox="0 0 920 350" class="w-full min-w-[720px] h-auto text-slate-800 dark:text-slate-200" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <!-- +VCC Rail -->
+          <circle cx="515" cy="24" r="3.5" fill="none"></circle>
+          <text x="526" y="28" font-size="13" fill="currentColor" stroke="none" font-family="Inter, sans-serif" font-weight="600">+V<tspan dy="3" font-size="9">CC</tspan><tspan dy="-3"> </tspan><tspan id="svgVcc">6V</tspan></text>
+          <line x1="515" y1="28" x2="515" y2="54"></line>
+          <line x1="415" y1="54" x2="650" y2="54"></line>
+          <circle cx="515" cy="54" r="3" fill="currentColor" stroke="none"></circle>
+
+          <!-- AC Source vs -->
+          <circle cx="70" cy="215" r="22" stroke="currentColor" stroke-width="1.8"></circle>
+          <path d="M 56 215 Q 63 200 70 215 T 84 215" stroke="#3b82f6" stroke-width="2" fill="none"></path>
+          <line x1="70" y1="193" x2="70" y2="165"></line>
+          <line x1="70" y1="237" x2="70" y2="295"></line>
+          <line x1="34" y1="245" x2="34" y2="185" stroke="#3b82f6" stroke-width="1.5"></line>
+          <polyline points="29,192 34,183 39,192" stroke="#3b82f6" stroke-width="1.5" fill="none"></polyline>
+          <text x="12" y="218" font-size="13" fill="#3b82f6" stroke="none" font-family="JetBrains Mono, monospace" font-weight="600">v<tspan dy="3" font-size="9">s</tspan></text>
+          <line x1="58" y1="295" x2="82" y2="295"></line>
+          <line x1="62" y1="301" x2="78" y2="301"></line>
+          <line x1="66" y1="307" x2="74" y2="307"></line>
+
+          <!-- Input Attenuator: 22 kΩ series -->
+          <line x1="70" y1="165" x2="115" y2="165"></line>
+          <rect x="115" y="155" width="58" height="20" rx="2" fill="none"></rect>
+          <text x="124" y="146" font-size="12" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">22 kΩ</text>
+          <line x1="173" y1="165" x2="230" y2="165"></line>
+          <circle cx="230" cy="165" r="3" fill="currentColor" stroke="none"></circle>
+
+          <!-- Shunt 100 Ω resistor -->
+          <line x1="230" y1="165" x2="230" y2="205"></line>
+          <rect x="220" y="205" width="20" height="54" rx="2" fill="none"></rect>
+          <text x="172" y="236" font-size="12" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">100 Ω</text>
+          <line x1="230" y1="259" x2="230" y2="295"></line>
+          <line x1="218" y1="295" x2="242" y2="295"></line>
+          <line x1="222" y1="301" x2="238" y2="301"></line>
+          <line x1="226" y1="307" x2="234" y2="307"></line>
+
+          <!-- vin arrow -->
+          <line x1="262" y1="270" x2="262" y2="190" stroke="#06b6d4" stroke-width="1.5"></line>
+          <polyline points="257,197 262,188 267,197" stroke="#06b6d4" stroke-width="1.5" fill="none"></polyline>
+          <text x="272" y="234" font-size="13" fill="#06b6d4" stroke="none" font-family="JetBrains Mono, monospace" font-weight="600">v<tspan dy="3" font-size="9">in</tspan></text>
+
+          <!-- Coupling Capacitor C1 (10 μF) -->
+          <line x1="230" y1="165" x2="318" y2="165"></line>
+          <line x1="318" y1="147" x2="318" y2="183" stroke-width="2.5"></line>
+          <line x1="328" y1="147" x2="328" y2="183" stroke-width="2.5"></line>
+          <text x="302" y="156" font-size="12" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">−</text>
+          <text x="334" y="156" font-size="12" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">+</text>
+          <text x="292" y="138" font-size="12" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">C<tspan dy="3" font-size="9">1</tspan><tspan dy="-3"> 10 μF</tspan></text>
+          <line x1="328" y1="165" x2="415" y2="165"></line>
+          <circle cx="415" cy="165" r="3" fill="currentColor" stroke="none"></circle>
+
+          <!-- R1 (47 kΩ) -->
+          <line x1="415" y1="54" x2="415" y2="78"></line>
+          <rect x="405" y="78" width="20" height="54" rx="2" fill="none"></rect>
+          <text x="360" y="101" font-size="12" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">R<tspan dy="3" font-size="9">1</tspan></text>
+          <text x="356" y="118" font-size="12" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace" id="svgR1">47 kΩ</text>
+          <line x1="415" y1="132" x2="415" y2="165"></line>
+
+          <!-- R2 (22 kΩ) -->
+          <line x1="415" y1="165" x2="415" y2="205"></line>
+          <rect x="405" y="205" width="20" height="54" rx="2" fill="none"></rect>
+          <text x="360" y="228" font-size="12" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">R<tspan dy="3" font-size="9">2</tspan></text>
+          <text x="356" y="245" font-size="12" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace" id="svgR2">22 kΩ</text>
+          <line x1="415" y1="259" x2="415" y2="295"></line>
+          <line x1="403" y1="295" x2="427" y2="295"></line>
+          <line x1="407" y1="301" x2="423" y2="301"></line>
+          <line x1="411" y1="307" x2="419" y2="307"></line>
+
+          <!-- RC (2.2 kΩ) -->
+          <line x1="515" y1="54" x2="515" y2="66"></line>
+          <rect x="505" y="66" width="20" height="46" rx="2" fill="none"></rect>
+          <text x="532" y="85" font-size="12" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">R<tspan dy="3" font-size="9">C</tspan></text>
+          <text x="532" y="102" font-size="12" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace" id="svgRc">2.2 kΩ</text>
+          <line x1="515" y1="112" x2="515" y2="145"></line>
+          <circle cx="515" cy="130" r="3" fill="currentColor" stroke="none"></circle>
+
+          <!-- Q1 NPN (2SC1815) - Stage 1 CE -->
+          <line x1="415" y1="165" x2="482" y2="165"></line>
+          <line x1="482" y1="143" x2="482" y2="187" stroke-width="2.6"></line>
+          <line x1="482" y1="155" x2="515" y2="138"></line>
+          <line x1="515" y1="138" x2="515" y2="130"></line>
+          <line x1="482" y1="175" x2="515" y2="195"></line>
+          <polygon points="513,194 503,193 508,185" fill="currentColor" stroke="none"></polygon>
+          <text x="526" y="169" font-size="11.5" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">2SC1815</text>
+          <text x="526" y="182" font-size="10" fill="#94a3b8" stroke="none" font-family="Inter, sans-serif">(Q1: CE)</text>
+
+          <!-- Q1 Emitter node -> RE (1 kΩ) & CE (470 μF) -->
+          <line x1="515" y1="195" x2="515" y2="215"></line>
+          <circle cx="515" cy="215" r="3" fill="currentColor" stroke="none"></circle>
+          <line x1="515" y1="215" x2="515" y2="230"></line>
+          <rect x="505" y="230" width="20" height="44" rx="2" fill="none"></rect>
+          <text x="466" y="250" font-size="12" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">R<tspan dy="3" font-size="9">E</tspan></text>
+          <text x="462" y="266" font-size="12" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace" id="svgRe">1 kΩ</text>
+          <line x1="515" y1="274" x2="515" y2="295"></line>
+          <line x1="503" y1="295" x2="527" y2="295"></line>
+          <line x1="507" y1="301" x2="523" y2="301"></line>
+          <line x1="511" y1="307" x2="519" y2="307"></line>
+
+          <!-- CE bypass capacitor (470 μF) -->
+          <line x1="515" y1="215" x2="585" y2="215"></line>
+          <line x1="585" y1="215" x2="585" y2="246"></line>
+          <line x1="567" y1="246" x2="603" y2="246" stroke-width="2.5"></line>
+          <line x1="567" y1="256" x2="603" y2="256" stroke-width="2.5"></line>
+          <text x="593" y="240" font-size="11" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">+</text>
+          <text x="593" y="272" font-size="11" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">−</text>
+          <text x="562" y="196" font-size="12" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">C<tspan dy="3" font-size="9">E</tspan></text>
+          <text x="562" y="210" font-size="11.5" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">470 μF</text>
+          <line x1="585" y1="256" x2="585" y2="295"></line>
+          <line x1="573" y1="295" x2="597" y2="295"></line>
+          <line x1="577" y1="301" x2="593" y2="301"></line>
+          <line x1="581" y1="307" x2="589" y2="307"></line>
+
+          <!-- Direct coupling Q1 Collector -> Q2 Base -->
+          <line x1="515" y1="130" x2="618" y2="130"></line>
+
+          <!-- Q2 NPN (2SC1815) - Stage 2 Emitter Follower -->
+          <line x1="618" y1="108" x2="618" y2="152" stroke-width="2.6"></line>
+          <line x1="618" y1="120" x2="650" y2="100"></line>
+          <line x1="650" y1="100" x2="650" y2="54"></line>
+          <line x1="618" y1="140" x2="650" y2="160"></line>
+          <polygon points="648,159 638,158 643,150" fill="currentColor" stroke="none"></polygon>
+          <text x="662" y="132" font-size="11.5" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">2SC1815</text>
+          <text x="662" y="145" font-size="10" fill="#94a3b8" stroke="none" font-family="Inter, sans-serif">(Q2: EF)</text>
+
+          <!-- Q2 Emitter resistor RE2 (labeled RL = 1 kΩ) -->
+          <line x1="650" y1="160" x2="650" y2="195"></line>
+          <circle cx="650" cy="195" r="3" fill="currentColor" stroke="none"></circle>
+          <line x1="650" y1="195" x2="650" y2="215"></line>
+          <rect x="640" y="215" width="20" height="50" rx="2" fill="none"></rect>
+          <text x="606" y="238" font-size="11.5" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">R<tspan dy="3" font-size="8">L</tspan></text>
+          <text x="602" y="254" font-size="11.5" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">1 kΩ</text>
+          <line x1="650" y1="265" x2="650" y2="295"></line>
+          <line x1="638" y1="295" x2="662" y2="295"></line>
+          <line x1="642" y1="301" x2="658" y2="301"></line>
+          <line x1="646" y1="307" x2="654" y2="307"></line>
+
+          <!-- Output coupling capacitor Co (470 μF) -->
+          <line x1="650" y1="195" x2="710" y2="195"></line>
+          <line x1="710" y1="177" x2="710" y2="213" stroke-width="2.5"></line>
+          <line x1="720" y1="177" x2="720" y2="213" stroke-width="2.5"></line>
+          <text x="694" y="186" font-size="11" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">+</text>
+          <text x="726" y="186" font-size="11" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">−</text>
+          <text x="688" y="168" font-size="12" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">C<tspan dy="3" font-size="9">o</tspan><tspan dy="-3"> 470 μF</tspan></text>
+          <line x1="720" y1="195" x2="790" y2="195"></line>
+
+          <!-- External Load Resistor RL -->
+          <line x1="790" y1="195" x2="790" y2="215"></line>
+          <rect x="780" y="215" width="20" height="50" rx="2" fill="none"></rect>
+          <text x="742" y="238" font-size="11.5" fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace">R<tspan dy="3" font-size="8">L</tspan></text>
+          <text x="728" y="254" font-size="11.5" fill="#10b981" stroke="none" font-family="JetBrains Mono, monospace" font-weight="600" id="svgRl">1.00 kΩ</text>
+          <line x1="790" y1="265" x2="790" y2="295"></line>
+          <line x1="778" y1="295" x2="802" y2="295"></line>
+          <line x1="782" y1="301" x2="798" y2="301"></line>
+          <line x1="786" y1="307" x2="794" y2="307"></line>
+
+          <!-- vout arrow -->
+          <line x1="836" y1="276" x2="836" y2="195" stroke="#10b981" stroke-width="1.6"></line>
+          <polyline points="831,202 836,193 841,202" stroke="#10b981" stroke-width="1.6" fill="none"></polyline>
+          <text x="846" y="240" font-size="13" fill="#10b981" stroke="none" font-family="JetBrains Mono, monospace" font-weight="600">v<tspan dy="3" font-size="9">out</tspan></text>
+
+          <!-- Stage labels -->
+          <text x="115" y="334" font-size="11" fill="#64748b" stroke="none" font-family="Inter, sans-serif" font-weight="500">Input Attenuator (÷221)</text>
+          <text x="415" y="334" font-size="11" fill="#64748b" stroke="none" font-family="Inter, sans-serif" font-weight="500">Stage 1: CE Amplifier (180° invert)</text>
+          <text x="645" y="334" font-size="11" fill="#64748b" stroke="none" font-family="Inter, sans-serif" font-weight="500">Stage 2: Emitter Follower</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Main Grid: Controls + KPI/Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left Controls Panel -->
+      <aside class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold">Circuit Parameters</h2>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">2SC1815 ×2</span>
+        </div>
+
+        <div class="space-y-3.5 text-xs">
+          <!-- Beta -->
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="betaSlider" class="font-medium text-slate-600 dark:text-slate-300">Current Gain (β)</label>
+              <span id="betaVal" class="font-mono font-semibold text-blue-600 dark:text-blue-400">120</span>
+            </div>
+            <input id="betaSlider" type="range" min="50" max="400" step="1" value="120" class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer" />
+          </div>
+
+          <!-- Load Resistance RL quick selector -->
+          <div>
+            <label class="block font-medium text-slate-600 dark:text-slate-300 mb-1.5">External Load Resistance (R<sub>L</sub>)</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button data-rl="100" class="rl-btn px-2 py-1.5 rounded-lg border font-mono text-xs transition-all">100 Ω</button>
+              <button data-rl="1000" class="rl-btn px-2 py-1.5 rounded-lg border font-mono text-xs transition-all">1.00 kΩ</button>
+              <button data-rl="10000" class="rl-btn px-2 py-1.5 rounded-lg border font-mono text-xs transition-all">10.0 kΩ</button>
+            </div>
+          </div>
+
+          <!-- VCC -->
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="vccSlider" class="font-medium text-slate-600 dark:text-slate-300">Supply Voltage (V<sub>CC</sub>)</label>
+              <span id="vccVal" class="font-mono font-semibold">6.0 V</span>
+            </div>
+            <input id="vccSlider" type="range" min="4" max="12" step="0.5" value="6" class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer" />
+          </div>
+
+          <!-- R1 -->
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="r1Slider" class="font-medium text-slate-600 dark:text-slate-300">R<sub>1</sub> (Base Bias Top)</label>
+              <span id="r1Val" class="font-mono font-semibold">47 kΩ</span>
+            </div>
+            <input id="r1Slider" type="range" min="10" max="100" step="1" value="47" class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer" />
+          </div>
+
+          <!-- R2 -->
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="r2Slider" class="font-medium text-slate-600 dark:text-slate-300">R<sub>2</sub> (Base Bias Bottom)</label>
+              <span id="r2Val" class="font-mono font-semibold">22 kΩ</span>
+            </div>
+            <input id="r2Slider" type="range" min="5" max="47" step="1" value="22" class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer" />
+          </div>
+
+          <!-- RC -->
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="rcSlider" class="font-medium text-slate-600 dark:text-slate-300">R<sub>C</sub> (Stage 1 Collector)</label>
+              <span id="rcVal" class="font-mono font-semibold">2.2 kΩ</span>
+            </div>
+            <input id="rcSlider" type="range" min="0.5" max="10" step="0.1" value="2.2" class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer" />
+          </div>
+
+          <!-- RE -->
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="reSlider" class="font-medium text-slate-600 dark:text-slate-300">R<sub>E</sub> (Stage 1 Emitter)</label>
+              <span id="reVal" class="font-mono font-semibold">1.0 kΩ</span>
+            </div>
+            <input id="reSlider" type="range" min="0.2" max="4.7" step="0.1" value="1.0" class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Live Calculated Operating Point -->
+        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 space-y-1.5 font-mono">
+          <div class="flex justify-between"><span>V<sub>BB</sub> / I<sub>E1</sub>:</span><span id="infoBias1" class="text-slate-700 dark:text-slate-200">—</span></div>
+          <div class="flex justify-between"><span>r<sub>e1</sub>′ / V<sub>C1</sub>:</span><span id="infoStage1" class="text-slate-700 dark:text-slate-200">—</span></div>
+          <div class="flex justify-between"><span>I<sub>E2</sub> / r<sub>e2</sub>′:</span><span id="infoStage2" class="text-slate-700 dark:text-slate-200">—</span></div>
+          <div class="flex justify-between"><span>z<sub>in,EF</sub> (β·[r<sub>e2</sub>′+r<sub>e,ef</sub>]):</span><span id="infoZinEf" class="text-emerald-600 dark:text-emerald-400 font-semibold">—</span></div>
+          <div class="flex justify-between"><span>R<sub>C,eff</sub> (R<sub>C</sub> // z<sub>in,EF</sub>):</span><span id="infoRcEff" class="text-blue-600 dark:text-blue-400 font-semibold">—</span></div>
+        </div>
+      </aside>
+
+      <!-- Right: KPI Cards & Charts -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">v<sub>in</sub> (= v<sub>s</sub> / 221)</p>
+            <p id="kpiVin" class="text-xl sm:text-2xl font-bold font-mono mt-1 text-cyan-600 dark:text-cyan-400">6.24 mV</p>
+            <p id="kpiVsSub" class="text-[11px] text-slate-400 mt-1">v<sub>s</sub> = 1380 mVpp</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">v<sub>out</sub> (at R<sub>L</sub>)</p>
+            <p id="kpiVout" class="text-xl sm:text-2xl font-bold font-mono mt-1 text-emerald-600 dark:text-emerald-400">588.5 mV</p>
+            <p id="kpiRlSub" class="text-[11px] text-slate-400 mt-1">R<sub>L</sub> = 1.00 kΩ</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Total Gain (A<sub>V</sub>)</p>
+            <p id="kpiAv" class="text-xl sm:text-2xl font-bold font-mono mt-1 text-blue-600 dark:text-blue-400">94.24</p>
+            <p id="kpiAvSub" class="text-[11px] text-amber-500 mt-1">vs 30.8 (CE alone)</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Load Power (P)</p>
+            <p id="kpiPower" class="text-xl sm:text-2xl font-bold font-mono mt-1 text-purple-600 dark:text-purple-400">43.29 μW</p>
+            <p class="text-[11px] text-slate-400 mt-1">v<sub>out</sub>² / (8·R<sub>L</sub>)</p>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Oscilloscope Waveform -->
+          <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-semibold">Oscilloscope Preview (180° Phase Shift)</h2>
+              <div class="flex items-center gap-3 text-[11px] font-mono">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>v<sub>in</sub></span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>v<sub>out</sub></span>
+              </div>
+            </div>
+            <div class="relative w-full h-56 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+              <canvas id="scopeCanvas" class="w-full h-full block"></canvas>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
+              <span class="math-eq">v_out</span> is 180° inverted relative to <span class="math-eq">v_in</span> due to Stage 1 (CE amplifier).
+            </p>
+          </section>
+
+          <!-- Gain Comparison Chart -->
+          <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-semibold">Voltage Gain A<sub>V</sub> Comparison</h2>
+              <span class="text-[11px] text-slate-400">CE + EF vs CE Alone</span>
+            </div>
+            <div class="relative w-full h-56">
+              <canvas id="gainChart"></canvas>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
+              Adding the Emitter Follower prevents severe gain drop under heavy loads (100 Ω).
+            </p>
+          </section>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800 mt-10 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+    <p>Lab Work 6: Figure 4 Cascaded CE Amplifier &amp; Emitter Follower Analyzer</p>
+    <p class="mt-1">Synced directly with updated Word reports (-v2.docx) • Ready for GitHub Pages.</p>
+  </footer>
+
+  <script>
+    // Exact Table 4 hardcoded student preset data synced with updated -v2.docx reports
+    const PRESETS = {
+      E48: {
+        label: 'E48 — Chindanai Youngsawang',
+        id: 48,
+        vs: 1380,
+        vin: 6.24,
+        t4: [
+          { rl: 100, vout: 469.6, p: 275.66, avMeas: 75.20, avNoEf: 4.2 },
+          { rl: 1000, vout: 588.5, p: 43.29, avMeas: 94.24, avNoEf: 30.8 },
+          { rl: 10000, vout: 609.2, p: 4.64, avMeas: 97.56, avNoEf: 81.6 },
+        ],
+      },
+      EE54: {
+        label: 'EE54 — Pongsakorn Niemsombun',
+        id: 54,
+        vs: 1440,
+        vin: 6.52,
+        t4: [
+          { rl: 100, vout: 495.1, p: 306.41, avMeas: 75.98, avNoEf: 4.3 },
+          { rl: 1000, vout: 620.4, p: 48.11, avMeas: 95.22, avNoEf: 31.1 },
+          { rl: 10000, vout: 629.2, p: 4.95, avMeas: 96.57, avNoEf: 82.5 },
+        ],
+      },
+      EE60: {
+        label: 'EE60 — Purinutt Boonpetch',
+        id: 60,
+        vs: 1500,
+        vin: 6.79,
+        t4: [
+          { rl: 100, vout: 505.0, p: 318.78, avMeas: 74.41, avNoEf: 4.2 },
+          { rl: 1000, vout: 633.1, p: 50.10, avMeas: 93.27, avNoEf: 30.5 },
+          { rl: 10000, vout: 669.0, p: 5.59, avMeas: 98.56, avNoEf: 80.8 },
+        ],
+      },
+      EE64: {
+        label: 'EE64 — Ariya Wisri',
+        id: 64,
+        vs: 1540,
+        vin: 6.97,
+        t4: [
+          { rl: 100, vout: 534.9, p: 357.65, avMeas: 76.76, avNoEf: 4.3 },
+          { rl: 1000, vout: 656.7, p: 53.91, avMeas: 94.24, avNoEf: 30.8 },
+          { rl: 10000, vout: 666.0, p: 5.54, avMeas: 95.57, avNoEf: 79.9 },
+        ],
+      },
+    };
+
+    const state = {
+      activePreset: 'E48',
+      id: 48,
+      vcc: 6.0,
+      vbe: 0.7,
+      r1k: 47,
+      r2k: 22,
+      rck: 2.2,
+      rek: 1.0,
+      rl: 1000,
+      beta: 120,
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    // Exact theoretical formulas specified for Figure 4
+    function calcTheoryForLoad(rlOhm) {
+      const r1 = state.r1k * 1000;
+      const r2 = state.r2k * 1000;
+      const rc = state.rck * 1000;
+      const re = state.rek * 1000;
+
+      const VBB = state.vcc * (r2 / (r1 + r2));
+      const IE1 = Math.max(1e-6, (VBB - state.vbe) / re);
+      const re1p = 0.026 / IE1;
+      const VC1 = Math.max(0.75, state.vcc - IE1 * rc);
+      const IE2 = Math.max(1e-6, (VC1 - state.vbe) / 1000);
+      const re2p = 0.026 / IE2;
+      const re_ef = (1000 * rlOhm) / (1000 + rlOhm);
+      const zin_ef = state.beta * (re2p + re_ef);
+      const RC_eff = (rc * zin_ef) / (rc + zin_ef);
+      const AV_CE = RC_eff / re1p;
+      const AV_EF = re_ef / (re2p + re_ef);
+      const AV_cas = AV_CE * AV_EF;
+      const AV_no_EF = ((rc * rlOhm) / (rc + rlOhm)) / re1p;
+
+      return { VBB, IE1, re1p, VC1, IE2, re2p, re_ef, zin_ef, RC_eff, AV_CE, AV_EF, AV_cas, AV_no_EF };
+    }
+
+    let gainChart = null;
+    function initChart() {
+      const ctx = el('gainChart').getContext('2d');
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#94a3b8' : '#475569';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
+
+      gainChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['100 Ω', '1.00 kΩ', '10.0 kΩ'],
+          datasets: [
+            {
+              label: 'With Emitter Follower (CE+EF)',
+              data: [75.20, 94.24, 97.56],
+              backgroundColor: 'rgba(16, 185, 129, 0.85)',
+              borderRadius: 6,
+            },
+            {
+              label: 'Without EF (CE Alone)',
+              data: [4.2, 30.8, 81.6],
+              backgroundColor: 'rgba(245, 158, 11, 0.8)',
+              borderRadius: 6,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: textColor, font: { size: 11, family: 'Inter' } } },
+          },
+          scales: {
+            x: { ticks: { color: textColor, font: { size: 11, family: 'JetBrains Mono' } }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: textColor, font: { size: 11, family: 'JetBrains Mono' } }, grid: { color: gridColor } },
+          },
+        },
+      });
+    }
+
+    function updateChartTheme() {
+      if (!gainChart) return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#94a3b8' : '#475569';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
+      gainChart.options.plugins.legend.labels.color = textColor;
+      gainChart.options.scales.x.ticks.color = textColor;
+      gainChart.options.scales.y.ticks.color = textColor;
+      gainChart.options.scales.y.grid.color = gridColor;
+      gainChart.update();
+    }
+
+    function drawScope(vinMv, voutMv) {
+      const canvas = el('scopeCanvas');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, rect.width * dpr);
+      canvas.height = Math.max(1, rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const midY = h / 2;
+
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, w, h);
+
+      // Graticule grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 8; i++) {
+        const x = (w / 8) * i;
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let j = 1; j < 6; j++) {
+        const y = (h / 6) * j;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
+
+      const cycles = 2.5;
+      // Normalized vin (cyan)
+      const ampIn = h * 0.22;
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x++) {
+        const angle = (x / w) * Math.PI * 2 * cycles;
+        const y = midY - Math.sin(angle) * ampIn;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // 180-degree inverted vout (emerald)
+      const ampOut = Math.min(h * 0.43, Math.max(12, (voutMv / 800) * (h * 0.43)));
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x++) {
+        const angle = (x / w) * Math.PI * 2 * cycles;
+        const y = midY + Math.sin(angle) * ampOut; // +sin => 180° inverted relative to -sin
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#22d3ee';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillText(`vin:  ${vinMv.toFixed(2)} mVpp (scaled)`, 10, 16);
+      ctx.fillStyle = '#34d399';
+      ctx.fillText(`vout: ${voutMv.toFixed(1)} mVpp (180° inverted)`, 10, 30);
+    }
+
+    function calculateAndRender() {
+      const vsVolt = 0.90 + state.id / 100;
+      const vsMv = vsVolt * 1000;
+      const vinMv = vsMv / 221;
+
+      const preset = state.activePreset ? PRESETS[state.activePreset] : null;
+      const isDefaultCircuit =
+        state.vcc === 6.0 &&
+        state.r1k === 47 &&
+        state.r2k === 22 &&
+        state.rck === 2.2 &&
+        state.rek === 1.0 &&
+        state.beta === 120;
+
+      const theoryList = [100, 1000, 10000].map((rl) => ({ rl, ...calcTheoryForLoad(rl) }));
+      const activeTheory = theoryList.find((t) => t.rl === state.rl) || theoryList[1];
+
+      const displayRows = preset && isDefaultCircuit
+        ? preset.t4.map((row, idx) => ({
+            ...row,
+            avTheory: theoryList[idx].AV_cas,
+          }))
+        : theoryList.map((t) => {
+            const voutMv = vinMv * t.AV_cas;
+            const pUw = (voutMv * voutMv) / (8 * t.rl);
+            return {
+              rl: t.rl,
+              vout: voutMv,
+              p: pUw,
+              avMeas: t.AV_cas,
+              avNoEf: t.AV_no_EF,
+              avTheory: t.AV_cas,
+            };
+          });
+
+      const activeRow = displayRows.find((r) => r.rl === state.rl) || displayRows[1];
+      const rlLabel = state.rl === 100 ? '100 Ω' : state.rl === 1000 ? '1.00 kΩ' : '10.0 kΩ';
+
+      // Update SVG live labels
+      el('svgVcc').textContent = `${state.vcc}V`;
+      el('svgR1').textContent = `${state.r1k} kΩ`;
+      el('svgR2').textContent = `${state.r2k} kΩ`;
+      el('svgRc').textContent = `${state.rck} kΩ`;
+      el('svgRe').textContent = `${state.rek} kΩ`;
+      el('svgRl').textContent = rlLabel;
+      el('schematicRlBadge').textContent = `Active Load R_L = ${rlLabel}`;
+
+      // Update slider readouts
+      el('idDisplay').textContent = String(state.id).padStart(2, '0');
+      el('vsDisplay').textContent = `${vsMv.toFixed(0)} mVpp`;
+      el('vinDisplay').textContent = `${vinMv.toFixed(2)} mVpp`;
+      el('betaVal').textContent = state.beta;
+      el('vccVal').textContent = `${state.vcc.toFixed(1)} V`;
+      el('r1Val').textContent = `${state.r1k} kΩ`;
+      el('r2Val').textContent = `${state.r2k} kΩ`;
+      el('rcVal').textContent = `${state.rck.toFixed(1)} kΩ`;
+      el('reVal').textContent = `${state.rek.toFixed(1)} kΩ`;
+
+      // Update live operating point details
+      el('infoBias1').textContent = `${activeTheory.VBB.toFixed(2)} V / ${(activeTheory.IE1 * 1000).toFixed(2)} mA`;
+      el('infoStage1').textContent = `${activeTheory.re1p.toFixed(1)} Ω / ${activeTheory.VC1.toFixed(2)} V`;
+      el('infoStage2').textContent = `${(activeTheory.IE2 * 1000).toFixed(2)} mA / ${activeTheory.re2p.toFixed(1)} Ω`;
+      el('infoZinEf').textContent = `${(activeTheory.zin_ef / 1000).toFixed(2)} kΩ`;
+      el('infoRcEff').textContent = `${(activeTheory.RC_eff / 1000).toFixed(2)} kΩ`;
+
+      // Update KPI Cards
+      el('kpiVin').textContent = `${vinMv.toFixed(2)} mV`;
+      el('kpiVsSub').innerHTML = `v<sub>s</sub> = ${vsMv.toFixed(0)} mVpp`;
+      el('kpiVout').textContent = `${activeRow.vout.toFixed(1)} mV`;
+      el('kpiRlSub').innerHTML = `R<sub>L</sub> = ${rlLabel}`;
+      el('kpiAv').textContent = activeRow.avMeas.toFixed(2);
+      el('kpiAvSub').textContent = `vs ${activeRow.avNoEf.toFixed(1)} (CE alone)`;
+      el('kpiPower').textContent = `${activeRow.p.toFixed(2)} μW`;
+
+      // Button active styles
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        const active = btn.dataset.preset === state.activePreset;
+        btn.className = `preset-btn px-3 py-2 text-xs font-medium rounded-xl border transition-all ${
+          active
+            ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+            : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+        }`;
+      });
+
+      document.querySelectorAll('.rl-btn').forEach((btn) => {
+        const active = Number(btn.dataset.rl) === state.rl;
+        btn.className = `rl-btn px-2 py-1.5 rounded-lg border font-mono text-xs transition-all ${
+          active
+            ? 'bg-emerald-600 text-white border-emerald-600'
+            : 'bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+        }`;
+      });
+
+      // Subtitle & Table 4
+      el('tableSubtitle').textContent = preset && isDefaultCircuit
+        ? `Exact -v2.docx: ${preset.label}`
+        : `Live Theoretical Mode (ID: ${String(state.id).padStart(2, '0')}, β = ${state.beta})`;
+
+      el('table4Body').innerHTML = displayRows.map((r) => `
+        <tr class="border-b border-slate-100 dark:border-slate-800/70 last:border-0 ${r.rl === state.rl ? 'bg-emerald-50/60 dark:bg-emerald-950/30' : ''}">
+          <td class="py-2.5 pr-3 font-semibold">${r.rl === 100 ? '100' : r.rl === 1000 ? '1.00k' : '10.0k'}</td>
+          <td class="py-2.5 px-3">${vsMv.toFixed(0)}</td>
+          <td class="py-2.5 px-3">${vinMv.toFixed(2)}</td>
+          <td class="py-2.5 px-3">${r.vout.toFixed(1)}</td>
+          <td class="py-2.5 px-3">${r.p.toFixed(2)}</td>
+          <td class="py-2.5 px-3 text-emerald-600 dark:text-emerald-400 font-semibold">${r.avMeas.toFixed(2)}</td>
+          <td class="py-2.5 px-3 text-amber-600 dark:text-amber-400 font-semibold">${r.avNoEf.toFixed(1)}</td>
+          <td class="py-2.5 pl-3">
+            <span class="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60">
+              ${r.avTheory.toFixed(2)}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+
+      if (gainChart) {
+        gainChart.data.datasets[0].data = displayRows.map((r) => Number(r.avMeas.toFixed(2)));
+        gainChart.data.datasets[1].data = displayRows.map((r) => Number(r.avNoEf.toFixed(1)));
+        gainChart.update();
+      }
+
+      drawScope(vinMv, activeRow.vout);
+    }
+
+    // Event bindings
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        state.activePreset = key;
+        state.id = PRESETS[key].id;
+        el('idSlider').value = state.id;
+        calculateAndRender();
+      });
+    });
+
+    el('idSlider').addEventListener('input', (e) => {
+      state.id = Number(e.target.value);
+      state.activePreset = Object.keys(PRESETS).find((k) => PRESETS[k].id === state.id) || null;
+      calculateAndRender();
+    });
+
+    el('betaSlider').addEventListener('input', (e) => {
+      state.beta = Number(e.target.value);
+      calculateAndRender();
+    });
+
+    el('vccSlider').addEventListener('input', (e) => {
+      state.vcc = Number(e.target.value);
+      calculateAndRender();
+    });
+
+    el('r1Slider').addEventListener('input', (e) => {
+      state.r1k = Number(e.target.value);
+      calculateAndRender();
+    });
+
+    el('r2Slider').addEventListener('input', (e) => {
+      state.r2k = Number(e.target.value);
+      calculateAndRender();
+    });
+
+    el('rcSlider').addEventListener('input', (e) => {
+      state.rck = Number(e.target.value);
+      calculateAndRender();
+    });
+
+    el('reSlider').addEventListener('input', (e) => {
+      state.rek = Number(e.target.value);
+      calculateAndRender();
+    });
+
+    document.querySelectorAll('.rl-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.rl = Number(btn.dataset.rl);
+        calculateAndRender();
+      });
+    });
+
+    el('resetBtn').addEventListener('click', () => {
+      state.activePreset = 'E48';
+      state.id = 48;
+      state.vcc = 6.0;
+      state.r1k = 47;
+      state.r2k = 22;
+      state.rck = 2.2;
+      state.rek = 1.0;
+      state.rl = 1000;
+      state.beta = 120;
+
+      el('idSlider').value = 48;
+      el('betaSlider').value = 120;
+      el('vccSlider').value = 6.0;
+      el('r1Slider').value = 47;
+      el('r2Slider').value = 22;
+      el('rcSlider').value = 2.2;
+      el('reSlider').value = 1.0;
+      calculateAndRender();
+    });
+
+    el('themeToggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      updateChartTheme();
+    });
+
+    window.addEventListener('resize', () => calculateAndRender());
+
+    window.onload = function () {
+      initChart();
+      calculateAndRender();
+    };
+  </script>
+</body>
+</html>
